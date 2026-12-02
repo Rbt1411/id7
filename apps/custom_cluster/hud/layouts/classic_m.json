@@ -4,13 +4,26 @@
   "theme": "mdash",
   "widgets": [
     {
-      "id": "classic_face",
-      "type": "rtface",
+      "id": "classic_background",
+      "type": "rtbitmap",
       "x": 0,
       "y": 0,
       "w": 1920,
       "h": 640,
+      "iw": 960,
+      "ih": 320,
       "z": 0,
+      "own": true,
+      "file": "faces/classic_m.json"
+    },
+    {
+      "id": "classic_pointers",
+      "type": "rtpointers",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 640,
+      "z": 1,
       "left": [
         525,
         340,

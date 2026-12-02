@@ -1,3 +1,7 @@
+# Rendering-Fix 1.0.7
+
+Aktuell wird der V5-Hintergrund über `tools/bake_classic_face.py` offline gerendert und als `hud/faces/classic_m.json` verpackt. `rtpointers` rendert die Zeiger und die RPM-Beleuchtung separat. `tools/preview_classic.py` und `tools/studio_classic.py` verwenden diese zwei Teile. Die nachfolgenden V5-Angaben sind historisch.
+
 # Custom Cluster – Classic M v5 (1.0.4-dev)
 
 Experimental BMW iDrive 7 development source, based on jsbaughman/apps (https://github.com/jsbaughman/apps), itself based on bimmer-lab/apps. Original MIT and third-party notices retained. Only Classic M and BMW Original are selectable. Original display is default; autostart is disabled. This is not a validated vehicle release.

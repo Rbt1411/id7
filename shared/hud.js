@@ -297,6 +297,8 @@
  * app exit, and on the car a second unexpected exit uninstalls the app.
  */
 const fs = require('fs');
+const rtData = require('./hud_data');
+const rtZlib = require('zlib');
 const path = require('path');
 const sensors = require('./sensors');
 const { ClusterRender, DEFAULT_PATH } = require('./cluster_render_client.js');
@@ -334,7 +336,7 @@ const CLAIM_MS = 1000;
 
 const BOOST_SCALE = { factor: 0.01, offset: 0, invalid: 255 }; // see header comment
 // the widget types drawn as pixels (image layers, packed into sheets unless "own": true); the rest are shaders
-const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true };
+const IMAGE_TYPES = { text: true, scale: true, stripe: true, badge: true, gridlabels: true, icon: true, swatchimg: true, nav: true, garland: true, rtbitmap: true };
 const STATUS_ASK_MS = 2000;      // after a rebuild: ask cluster-render for its own status text
 // an image layer is "stalled" until its first pixels reach cluster-render, which after a rebuild takes a second or two
 // through the upload budget: normal. Only one still stalled this long is logged as a problem (and its recovery)
@@ -698,6 +700,7 @@ class HudApp {
             ctx.settings.set('_tachPredict', 1);
         }
         ctx.settings.onChange((key) => {
+            if (this.rtFault && this._chosenName() === 'off') this.rtFault = null;
             // a theme or layout picked anywhere (the page asks first, the kit's All settings list doesn't): no longer stepping aside
             if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
@@ -1012,6 +1015,7 @@ class HudApp {
                 clearTimeout(this.stallTimers.get(key)); this.stallTimers.delete(key);
                 if (old && old.state === 'stalled' && old.long) this.log.info(name() + ' ' + state + ' after ' + ((Date.now() - old.since) / 1000).toFixed(1) + ' s stalled');
             }
+            if (state === 'error' && this.activeName === 'classic_m' && this._widgetOf(ci, ref)) this._rtFail((this._widgetOf(ci, ref) || 'layer') + ': ' + (reason || 'error'));
             this._statusSoon();
         });
         c.on('target', (name, state, holder, reason) => {
@@ -1023,6 +1027,7 @@ class HudApp {
         c.on('refused', (op, ref, reason) => {
             const w = this._widgetOf(ci, ref);
             this.log.warn('refused ' + op + ' on ' + ref + tag + (w ? ' (' + w + ')' : '') + ': ' + reason);
+            if (w && this.activeName === 'classic_m') this._rtFail(w + ': ' + reason);
             if (!this.refused) this.refused = (w || op) + ': ' + reason;   // the first one, until the next rebuild
             this._statusSoon();
         });
@@ -1366,7 +1371,7 @@ class HudApp {
     }
 
     _guard(what, fn) {
-        try { fn(); } catch (e) { this.log.error('hud ' + what + ': ' + (e && e.stack || e)); }
+        try { fn(); } catch (e) { this.log.error('hud ' + what + ': ' + (e && e.stack || e)); if (this.activeName === 'classic_m' && /^(widget |sheet )/.test(what)) this._rtFail(what + ': ' + e.message); }
     }
 
     /* ---------------- status line (the center screen's first row) ---------------- */
@@ -1375,7 +1380,15 @@ class HudApp {
     onStatus(fn) { this.statusListeners.push(fn); if (this.lastStatus) fn(this.lastStatus); }
 
     /** The layout name to show now: per drive mode when that's on and known, else the plain setting. */
+    _rtFail(reason) {
+        if (this.rtFault) return;
+        this.rtFault = String(reason);
+        this.log.warn('Classic M stopped: ' + this.rtFault);
+        setTimeout(() => this._guard('Classic M fallback', () => this._rebuild()), 0);
+    }
+
     _layoutName() {
+        if (this.rtFault) return 'off';
         if (this.screen && this.screen.yielded) return 'off';
         if (this.claimBy) return 'off';
         if (this.vstate.hold()) return 'off';           // the switch-off guard (_vehKeep keeps what is up at 8)
@@ -1482,8 +1495,11 @@ class HudApp {
     /** ", 3 of 5 layers drawn (2 waiting: <reason>)" while some layers aren't shown; "" when all are. Counts layers, not widgets. */
     _drawnNote() {
         const ts = this.targetState;
+        const details = [];
+        this._layerRefs().forEach((r) => { const st = this.layerStates.get(r.key); if (st && st.state === 'error') details.push((this._widgetOf(r.ci,r.ref) || r.key) + ': ' + (st.reason || 'error')); });
+        const diag = (this.refused ? ', refused ' + this.refused : '') + (details.length ? ', error ' + details.join('; ') : '');
         if (ts && (ts.state === 'waiting' || ts.state === 'parked') && ts.holder) {
-            return ts.holder === 'foreign' ? ', waiting: another app has this display' : ', waiting: BMW is using this display';
+            return (ts.holder === 'foreign' ? ', waiting: another app has this display' : ', waiting: BMW is using this display') + (ts.reason ? ' (' + ts.reason + ')' : '') + diag;
         }
         const refused = this.refused ? ', refused ' + this.refused : '';
         const refs = this._layerRefs();
@@ -1504,6 +1520,7 @@ class HudApp {
             try { there = fs.existsSync(this.socketPath); } catch (e) { /* treat as missing */ }
             return there ? this.label + ': connecting to cluster-render' : this.label + ' off: cluster-render is not installed or not running';
         }
+        if (this.rtFault) return 'Classic M stopped; BMW Original: ' + this.rtFault;
         if (this.problem) return this.label + ': ' + this.problem;
         const byMode = this.setting('byMode') === true;
         const mode = byMode ? (this.driveRaw ? ' (drive mode not recognised: the car sends ' + this.driveRaw + ')'
@@ -2378,7 +2395,7 @@ class HudApp {
         plan.forEach((e) => {
             if (e.kind === 'sheet') { sheets++; bytes += e.w * e.h * 4; px += e.w * e.h * 8; this._guard('sheet ' + e.members[0].id, () => this._createSheet(e)); }
             else {
-                if (IMAGE_TYPES[e.w.type]) { own++; px += e.w.w * e.w.h * 8; } else effects++;
+                if (IMAGE_TYPES[e.w.type]) { own++; px += (e.w.iw || e.w.w) * (e.w.ih || e.w.h) * 8; } else effects++;
                 this._guard('widget ' + e.w.id, () => this._create(e.w, null));
             }
         });
@@ -2445,7 +2462,7 @@ class HudApp {
     _createSheet(s) {
         const c = this._clientAt(s.conn);
         const ref = c.image({ target: this.target, klass: s.klass, z: s.z, x: s.x, y: s.y, w: s.w, h: s.h, iw: s.w, ih: s.h });
-        if (!ref) { this.log.warn('sheet ' + s.klass + '/' + s.z + ' at ' + s.x + ',' + s.y + ' ' + s.w + 'x' + s.h + ': layer refused'); return; }
+        if (!ref) { this.log.warn('sheet ' + s.klass + '/' + s.z + ' at ' + s.x + ',' + s.y + ' ' + s.w + 'x' + s.h + ': layer refused'); if (this.activeName === 'classic_m') this._rtFail('image sheet refused'); return; }
         s.ref = ref; s.c = c; s.ci = s.conn;
         this.placed.push({ c, ref, x: s.x, y: s.y, w: s.w, h: s.h });
         s.buf = Buffer.alloc(s.w * s.h * 4, 0);
@@ -2506,9 +2523,9 @@ class HudApp {
         else {
             c = this._clientAt(this._connOf(w));
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h };
-            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : null, base));
+            if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.iw || w.w, ih: w.ih || w.h }, w.type === 'rtbitmap' ? { sampling: 'linear' } : null, w.type === 'nav' ? this._navImage(w) : null, base));
             else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
-            if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
+            if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); if (this.activeName === 'classic_m') this._rtFail(w.id + ': layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
         const x = { w, ref, c, ci: sheet ? sheet.ci : this._connOf(w), sheet: sheet || null, last: null, lastPaint: 0, px: null };
@@ -2541,6 +2558,12 @@ class HudApp {
             c.uniform(ref, 'u_text', g.codes, { type: 'vec4' });
             c.uniform(ref, 'u_xs', g.xs, { type: 'vec4' });
             c.uniform(ref, 'u_n', [0]);
+        } else if (w.type === 'rtbitmap') {
+            const b = rtData.json(w.file);
+            if (!b || b.w !== w.iw || b.h !== w.ih) throw new Error('Classic face missing or wrong size');
+            const px = rtZlib.inflateSync(Buffer.from(b.z, 'base64'));
+            if (px.length !== w.iw * w.ih * 4) throw new Error('Classic face invalid pixels');
+            c.pixels(ref, null, px);
         } else if (w.type === 'gridlabels') this._paintGridLabels(x);
         else if (w.type === 'nav') this._navCreate(x);
         else if (w.type === 'garland') { x.tw = new Garland.Twinkle(w); this._blit(x, null, Garland.paint(w, x.tw.lvl, null)); }
@@ -2913,7 +2936,7 @@ class HudApp {
             c.uniform(ref, 'u_track', rgba(color(t, w.trackColor || 'track')));
             c.uniform(ref, 'u_peak', [-1]);
             c.uniform(ref, 'u_peakC', rgb(color(t, w.peakColor || 'fg')));
-        } else if (w.type === 'rtface') {
+        } else if ((w.type === 'rtface' || w.type === 'rtpointers')) {
             c.uniform(ref, 'u_size', [w.w, w.h]);
             c.uniform(ref, 'u_left', w.left);
             c.uniform(ref, 'u_right', w.right);
@@ -3607,7 +3630,7 @@ class HudApp {
             x.last = key;
             x.c.uniform(x.ref, 'u_value', [q]);
             x.c.uniform(x.ref, 'u_flash', [this.flash ? 1 : 0]);
-        } else if (w.type === 'rtface') {
+        } else if ((w.type === 'rtface' || w.type === 'rtpointers')) {
             const fraction = (name, lo, hi) => { const v = this._raw(name); return isNum(v) ? Math.round(Math.max(0, Math.min(1, (v-lo)/(hi-lo)))*2000)/2000 : -1; };
             const values = [fraction('speed',0,w.speedMax || 330), fraction('rpm',0,6000), fraction('fuel',0,1), fraction('oil',50,150)];
             const red = Math.max(0, Math.min(1, this.setting('redline') / 6000));

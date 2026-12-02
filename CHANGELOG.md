@@ -1,3 +1,9 @@
+# 1.0.7 DEV – Rendering-Fix
+
+- V5-Face als statisches RGBA-Bild (960×320) und separate Live-Zeiger; einfache GLSL-Darstellung.
+- Diagnose zeigt Wartegrund und Layerfehler; bei expliziter Ablehnung Rückfall auf Originalanzeige.
+- 4 Store-Build-Varianten erfolgreich; Bench 8 Layer, 13,2 MiB; künstliche Pixelbudget-Ablehnung mit Rückfall getestet. Desktop-Mesa-Shader gerendert. Kein Fahrzeugtest.
+
 ## 1.0.6 DEV – Store output fix
 - Always write the declared dist archive, also in Store mode. Mirror identical bytes to MGU_OUT if different.
 - Use the assigned Store ID consistently.

@@ -3804,4 +3804,43 @@ void main(){
 }
 `;
 
-module.exports = { rtface: RT_FACE, rtclassic: RT_CLASSIC, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH, gibase: GIBASE, giface: GIFACE, gineedle: GINEEDLE, gihv: GIHV };
+const RT_POINTERS = `precision highp float;
+varying vec2 v_uv;
+uniform vec2 u_size;
+uniform vec4 u_left,u_right,u_spans,u_side,u_read;
+uniform float u_red;
+const float RAD=0.0174532925199433;
+const float TAU=6.28318530718;
+vec4 pointer(vec2 p,vec2 center,float R,float start,float span,float val,float inner,float outer){
+ if(val<0.0)return vec4(0.0);
+ float a=(start+span*clamp(val,0.0,1.0))*RAD;
+ vec2 v=p-center,d=vec2(cos(a),sin(a));
+ float q=dot(v,d),ac=abs(dot(v,vec2(-d.y,d.x)));
+ float gate=smoothstep(inner,inner+3.0,q)*(1.0-smoothstep(outer-2.0,outer+2.0,q));
+ float w=mix(1.0,5.0,clamp((q-inner)/(outer-inner),0.0,1.0));
+ float alpha=gate*(1.0-smoothstep(w,w+1.6,ac));
+ return vec4(mix(vec3(.98,.06,.10),vec3(1.0,.90,.82),1.0-smoothstep(.6,2.0,ac)),alpha);
+}
+void main(){
+ vec2 p=v_uv*u_size;
+ bool left=p.x<960.0;
+ vec4 g=left?u_left:u_right;
+ float sw=left?u_spans.x:u_spans.y;
+ float val=left?u_read.x:u_read.y;
+ vec2 v=p-g.xy;float r=length(v),a=atan(v.y,v.x);
+ float f=mod(a-g.w*RAD+TAU,TAU)/(sw*RAD);
+ float ring=step(f,1.0)*smoothstep(g.z*.48,g.z*.57,r)*(1.0-smoothstep(g.z-4.0,g.z,r));
+ float edge=smoothstep(g.z*.65,g.z-14.0,r);
+ float red=left?0.0:step(u_red,f)*ring*edge*.78;
+ float lit=left?0.0:step(f,val)*step(0.0,val)*ring*edge*.60;
+ vec4 c=vec4(mix(vec3(.82,.83,.80),vec3(.90,.035,.055),step(.001,red)),max(lit,red));
+ vec4 n=pointer(p,g.xy,g.z,g.w,sw,val,g.z*.50,g.z-3.0);
+ if(n.a>c.a)c=n;
+ vec2 center=vec2(left?u_side.x:u_side.w,u_side.y);
+ vec2 sideP=p; if(!left)sideP.x=2.0*center.x-p.x;
+ vec4 sn=pointer(sideP,center,u_side.z,135.0,100.0,left?u_read.z:u_read.w,u_side.z-27.0,u_side.z);
+ if(sn.a>c.a)c=sn;
+ gl_FragColor=c;
+}`;
+
+module.exports = { rtpointers: RT_POINTERS, rtface: RT_FACE, rtclassic: RT_CLASSIC, shiftbar: SHIFTBAR, arc: ARC, revbar: REVBAR, lights: LIGHTS, fill: FILL, box: BOX, grid: GRID, segbar: SEGBAR, mdash: MDASH, mtach: MTACH, sdash: SDASH, boxes: BOXES, atext: ATEXT, meter: METER, gmeter: GMETER, revarc: REVARC, tiles: TILES, ribbon: RIBBON, deco: DECO, mview: MVIEW, vdash: VDASH, cdash: CDASH, ldash: LDASH, gdash: GDASH, adash: ADASH, gtext: GTEXT, rdash: RDASH, rneedle: RNEEDLE, hfloor: HFLOOR, hdash: HDASH, gibase: GIBASE, giface: GIFACE, gineedle: GINEEDLE, gihv: GIHV };

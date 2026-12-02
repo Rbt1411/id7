@@ -2,7 +2,7 @@
   "id": "custom_cluster",
   "title": "Custom Cluster",
   "description": "Classic M – Rundinstrumente nach Referenzfoto, 330 km/h und 6000 U/min. Experimentell; Originalanzeige als Standard.",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "autostart": false,
   "vendor": "custom",
   "loggingId": "OAC1",

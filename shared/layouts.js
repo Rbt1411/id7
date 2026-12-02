@@ -15,6 +15,8 @@ const sensors = require('./sensors');
 
 const TYPES = {
     rtface: ['left', 'right', 'spans', 'side'],
+    rtpointers: ['left', 'right', 'spans', 'side'],
+    rtbitmap: ['file', 'iw', 'ih'],
     rtclassic: ['signal', 'max', 'geo', 'major', 'redAt'],
     text: ['text', 'font'],
     scale: ['font'],

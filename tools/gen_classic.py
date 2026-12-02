@@ -21,7 +21,8 @@ def font(src,dst,h,chars=None):
 font('gear','rt_hero',104,'0123456789PRND-'); font('ci_speed','rt_speed',105); font('scale','rt_scale',34);font('v_title','rt_info',31);font('v_title','rt_small',24);font('v_title','rt_tiny',19)
 # Pixel coordinates estimated by normalizing the angled reference photograph.
 L=[525,340,288,125]; R=[1390,340,288,180]; SPEED_MAX=330; SP=[235,235,SPEED_MAX//5,120]; SIDE=[176,510,91,1744]
-widgets.append(dict(id='classic_face',type='rtface',x=0,y=0,w=1920,h=640,z=0,left=L,right=R,spans=SP,side=SIDE,speedMax=SPEED_MAX))
+widgets.append(dict(id='classic_background',type='rtbitmap',x=0,y=0,w=1920,h=640,iw=960,ih=320,z=0,own=True,file='faces/classic_m.json'))
+widgets.append(dict(id='classic_pointers',type='rtpointers',x=0,y=0,w=1920,h=640,z=1,left=L,right=R,spans=SP,side=SIDE,speedMax=SPEED_MAX))
 def text(id,x,y,w,s,f='rt_info',color='fg'):
  h=json.loads((F/(f+'.json')).read_text())['cellHeight'];widgets.append(dict(id=id,type='text',x=round(x-w/2),y=round(y-h/2),w=w,h=h,text=s,font=f,align='center',color=color,z=5,rate=100))
 def marks(g,sweep,maximum,vals,id):
