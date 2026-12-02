@@ -1,3 +1,8 @@
+## 1.0.5 DEV – Store build fix
+- Use upstream generic builder directly; honor Store-remapped application IDs.
+- Flatten build dependencies; no vendor wrapper or duplicate app source.
+- Classic M V5 artwork and vehicle logic unchanged.
+
 ## 2026-12-02 – Custom Cluster 1.0.4 DEV
 
 - Repository auf Custom Cluster als einzige App reduziert.

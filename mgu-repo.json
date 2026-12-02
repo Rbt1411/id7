@@ -15,10 +15,8 @@
       "sdk": "oap-sdk",
       "output": "dist/{id}@{version}.tgz",
       "shared": [
-        "kit/tools/build.py",
-        "vendors/custom_cluster_core/kit",
-        "vendors/custom_cluster_core/shared",
-        "vendors/custom_cluster_core/apps"
+        "kit",
+        "shared"
       ]
     }
   }
