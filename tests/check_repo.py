@@ -1,23 +1,22 @@
 #!/usr/bin/env python3
-import json, pathlib, sys
+import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-manifest=json.loads((ROOT/'mgu-repo.json').read_text())
-assert manifest['apps']['build']['output']=='dist/{id}@{version}.tgz'
-for app in ('dpf','iconix_sounds','smartx_audio_test'):
-    root_spec=json.loads((ROOT/'apps'/app/'app.json').read_text())
-    vendor=('dpf_core' if app == 'dpf' else 'iconix_core')
-    vendor_spec=json.loads((ROOT/'vendors'/vendor/'apps'/app/'app.json').read_text())
-    assert root_spec['id']==app and root_spec['version']==vendor_spec['version'], app
-    assert (ROOT/'apps'/app/'icon.png').exists()
-    print('APP OK',app,root_spec['version'])
-for root in ('tools/iconix-audiod','vendors/iconix_core/tools/iconix-audiod'):
-    t=ROOT/root
-    config=json.loads((t/'component.json').read_text())
-    for f in config['files']:
-        assert (t/f['path']).is_file(),str(t/f['path'])
-    assert config['version']=='0.5.4'
-    print('TOOL OK',root)
-assert (ROOT/'tools/smartx-testd/component.json').is_file(), 'SmartX Testdienst fehlt'
-prof=json.loads((ROOT/'apps/iconix_sounds/app.json').read_text())
-assert any(p[0]=='b57_540d' for x in prof['settings'] if x['key']=='profile' for p in x['options'])
+v = ROOT / 'vendors/custom_cluster_core'
+app = 'custom_cluster'
+m = json.loads((ROOT/'mgu-repo.json').read_text())
+assert m['apps']['build']['output'] == 'dist/{id}@{version}.tgz'
+assert not m.get('tools')
+assert {p.name for p in (ROOT/'apps').iterdir() if p.is_dir()} == {app}
+assert {p.name for p in (ROOT/'vendors').iterdir() if p.is_dir()} == {'custom_cluster_core'}
+assert {p.name for p in (v/'apps').iterdir() if p.is_dir()} == {app}
+for path in m['apps']['build']['shared']:
+    assert (ROOT/path).exists(), path
+spec = json.loads((ROOT/'apps'/app/'app.json').read_text())
+assert spec['id'] == app and spec['version'] == '1.0.4'
+for p in (ROOT/'apps'/app).rglob('*'):
+    if p.is_file():
+        assert p.read_bytes() == (v/'apps'/app/p.relative_to(ROOT/'apps'/app)).read_bytes(), p
+assert (ROOT/'apps'/app/'icon.png').is_file()
+assert (v/'Classic_M_Studio.html').is_file()
+print('APP OK', app, spec['version'])
 print('ALL REPO STRUCTURE CHECKS PASSED')

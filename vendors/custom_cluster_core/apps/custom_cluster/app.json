@@ -1,0 +1,1765 @@
+{
+  "id": "custom_cluster",
+  "title": "Custom Cluster",
+  "description": "Classic M – Rundinstrumente nach Referenzfoto, 330 km/h und 6000 U/min. Experimentell; Originalanzeige als Standard.",
+  "version": "1.0.4",
+  "autostart": false,
+  "vendor": "custom",
+  "loggingId": "OAC1",
+  "iconGlyph": "CLU",
+  "shared": [
+    "hud.js",
+    "hud_text.js",
+    "hud_data.js",
+    "hud_themes.js",
+    "layouts.js",
+    "shaders.js",
+    "icons.js",
+    "shift_score.js",
+    "demo_script.js",
+    "sun.js",
+    "cluster_render_client.js",
+    "calibration.js",
+    "visible.js",
+    "page.js",
+    "waze.js",
+    "previews.js",
+    "sensors.js",
+    "badges.js",
+    "screen.js",
+    "runs.js",
+    "tz.js",
+    "holidays.js",
+    "vehicle_state.js",
+    "shift_cue.js",
+    "smart_temps.js",
+    "hud_holiday.js",
+    "garland.js",
+    "car_top.js"
+  ],
+  "signals": {
+    "de.bmw.infotainment.vehicle.CDS": {
+      "statusEngineSpeed2": "rs",
+      "statusEngineTemperature": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "statusSwitchDriveDynamicSport2": "rs",
+      "statusActualValueTorque2": "rs",
+      "statusFESVehicleDynamicSwitchHMI": "rs",
+      "statusVehicleDynamicEngine": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "statusRangeTankStatus": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle": {
+      "statusNewCurrentUnitsStatusExt": "rs",
+      "_optional": "the car's pressure and temperature units, for the tyre block"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "dataDisplayGearbox": "s",
+      "controlDisplayMSystems": "rs",
+      "_optional": "S or M next to the gear; controlDisplayMSystems: an M car's drive mode (issue #8)"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "trackProgress": "rs",
+      "_optional": "now playing (title, artist, progress) in the Vector theme's music panel"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs",
+      "_optional": "tyre pressures and temperatures in the M theme"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infrastructure.VehicleCondition": {
+      "VehicleCondition": "s",
+      "_optional": "the car switching off: no new layer while it does (cluster-render's switch-off guard)"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Custom Cluster",
+      "buttons": [
+        [
+          "BTN_SETTINGS",
+          "All settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "hudLayout",
+      "label": "Theme (when not by drive mode)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "BMW Original"
+        ],
+        [
+          "classic_m",
+          "Classic M"
+        ]
+      ]
+    },
+    {
+      "key": "byMode",
+      "label": "Change with SPORT / COMFORT / ECO PRO",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "inComfort",
+      "label": "In Comfort",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "BMW Original"
+        ],
+        [
+          "classic_m",
+          "Classic M"
+        ]
+      ]
+    },
+    {
+      "key": "inSport",
+      "label": "In Sport",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "BMW Original"
+        ],
+        [
+          "classic_m",
+          "Classic M"
+        ]
+      ]
+    },
+    {
+      "key": "inEco",
+      "label": "In Eco Pro",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "BMW Original"
+        ],
+        [
+          "classic_m",
+          "Classic M"
+        ]
+      ]
+    },
+    {
+      "key": "keepStrip",
+      "label": "Leave BMW's bottom strip clear",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "mapInTheme",
+      "label": "Show Waze map inside the theme",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "units",
+      "label": "Units",
+      "type": "choice",
+      "default": "metric",
+      "options": [
+        [
+          "metric",
+          "km/h, °C, bar"
+        ]
+      ]
+    },
+    {
+      "key": "tempUnits",
+      "label": "Temperature",
+      "type": "choice",
+      "default": "speed",
+      "options": [
+        [
+          "speed",
+          "Match speed"
+        ],
+        [
+          "c",
+          "°C"
+        ],
+        [
+          "f",
+          "°F"
+        ]
+      ]
+    },
+    {
+      "key": "pressureUnits",
+      "label": "Pressure",
+      "type": "choice",
+      "default": "speed",
+      "options": [
+        [
+          "speed",
+          "Match speed"
+        ],
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "clock",
+      "label": "Clock",
+      "type": "choice",
+      "default": "24h",
+      "options": [
+        [
+          "12h",
+          "12-hour"
+        ],
+        [
+          "24h",
+          "24-hour"
+        ]
+      ]
+    },
+    {
+      "key": "timeZone",
+      "label": "Time zone (clock)",
+      "type": "number",
+      "default": 10012,
+      "steps": [
+        -9999,
+        10001,
+        10002,
+        10003,
+        10004,
+        10005,
+        10006,
+        10007,
+        10008,
+        10009,
+        10011,
+        10012,
+        10013,
+        -720,
+        -690,
+        -660,
+        -630,
+        -600,
+        -570,
+        -540,
+        -510,
+        -480,
+        -450,
+        -420,
+        -390,
+        -360,
+        -330,
+        -300,
+        -270,
+        -240,
+        -210,
+        -180,
+        -150,
+        -120,
+        -90,
+        -60,
+        -30,
+        0,
+        30,
+        60,
+        90,
+        120,
+        150,
+        180,
+        210,
+        240,
+        270,
+        300,
+        330,
+        360,
+        390,
+        420,
+        450,
+        480,
+        510,
+        540,
+        570,
+        600,
+        630,
+        660,
+        690,
+        720,
+        750,
+        780,
+        810,
+        840
+      ],
+      "labels": {
+        "-9999": "Not set (UTC)",
+        "10001": "US Eastern",
+        "10002": "US Central",
+        "10003": "US Mountain",
+        "10004": "Arizona",
+        "10005": "US Pacific",
+        "10006": "Alaska",
+        "10007": "Hawaii",
+        "10008": "Canada Atlantic",
+        "10009": "Mexico",
+        "10011": "UK, Ireland, Portugal",
+        "10012": "Central Europe",
+        "10013": "Eastern Europe",
+        "-720": "UTC-12",
+        "-690": "UTC-11:30",
+        "-660": "UTC-11",
+        "-630": "UTC-10:30",
+        "-600": "UTC-10",
+        "-570": "UTC-9:30",
+        "-540": "UTC-9",
+        "-510": "UTC-8:30",
+        "-480": "UTC-8",
+        "-450": "UTC-7:30",
+        "-420": "UTC-7",
+        "-390": "UTC-6:30",
+        "-360": "UTC-6",
+        "-330": "UTC-5:30",
+        "-300": "UTC-5",
+        "-270": "UTC-4:30",
+        "-240": "UTC-4",
+        "-210": "UTC-3:30",
+        "-180": "UTC-3",
+        "-150": "UTC-2:30",
+        "-120": "UTC-2",
+        "-90": "UTC-1:30",
+        "-60": "UTC-1",
+        "-30": "UTC-0:30",
+        "0": "UTC",
+        "30": "UTC+0:30",
+        "60": "UTC+1",
+        "90": "UTC+1:30",
+        "120": "UTC+2",
+        "150": "UTC+2:30",
+        "180": "UTC+3",
+        "210": "UTC+3:30",
+        "240": "UTC+4",
+        "270": "UTC+4:30",
+        "300": "UTC+5",
+        "330": "UTC+5:30",
+        "360": "UTC+6",
+        "390": "UTC+6:30",
+        "420": "UTC+7",
+        "450": "UTC+7:30",
+        "480": "UTC+8",
+        "510": "UTC+8:30",
+        "540": "UTC+9",
+        "570": "UTC+9:30",
+        "600": "UTC+10",
+        "630": "UTC+10:30",
+        "660": "UTC+11",
+        "690": "UTC+11:30",
+        "720": "UTC+12",
+        "750": "UTC+12:30",
+        "780": "UTC+13",
+        "810": "UTC+13:30",
+        "840": "UTC+14"
+      }
+    },
+    {
+      "key": "tankLitres",
+      "label": "Fuel tank size",
+      "type": "number",
+      "unit": "L",
+      "default": 66,
+      "steps": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110
+      ]
+    },
+    {
+      "key": "shiftLight",
+      "label": "Shift light (the tach flashes red)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "redline",
+      "label": "Redline (shift light)",
+      "type": "number",
+      "unit": "rpm",
+      "default": 5500,
+      "steps": [
+        4500,
+        5000,
+        5500,
+        6000
+      ]
+    },
+    {
+      "key": "shiftBefore",
+      "label": "Shift point before redline",
+      "type": "number",
+      "unit": "rpm",
+      "default": 300,
+      "steps": [
+        0,
+        100,
+        200,
+        300,
+        500,
+        800,
+        1000
+      ],
+      "hidden": true
+    },
+    {
+      "key": "coldGuard",
+      "label": "Cold-engine rev guard",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    },
+    {
+      "key": "shiftCue",
+      "label": "Shift lights",
+      "type": "choice",
+      "default": "countin",
+      "options": [
+        [
+          "countin",
+          "Count in, by how fast the revs climb"
+        ],
+        [
+          "rpm",
+          "Fixed rpm band, as before"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "smartTemps",
+      "label": "Show temperatures only when they matter",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "showBoost",
+      "label": "Show boost",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "cameraNotch",
+      "label": "Leave room for the driver camera",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "vetroCamTach",
+      "label": "Tach size with driver camera (Apex, Circuit, Vetro)",
+      "type": "choice",
+      "default": "large",
+      "options": [
+        [
+          "large",
+          "Large"
+        ],
+        [
+          "medium",
+          "Medium"
+        ],
+        [
+          "small",
+          "Small (most room for the camera)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "holiday",
+      "reset": 1,
+      "label": "Holiday editions",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "auto",
+          "Auto, by the date"
+        ],
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "xmas",
+          "Christmas"
+        ],
+        [
+          "thanks",
+          "Thanksgiving"
+        ],
+        [
+          "newyear",
+          "New Year"
+        ],
+        [
+          "july4",
+          "Fourth of July"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "warnOil",
+      "label": "Oil temperature warning",
+      "type": "number",
+      "unit": "°C",
+      "default": 130,
+      "steps": [
+        0,
+        110,
+        115,
+        120,
+        125,
+        130,
+        135,
+        140,
+        145,
+        150
+      ]
+    },
+    {
+      "key": "warnCoolant",
+      "label": "Coolant temperature warning",
+      "type": "number",
+      "unit": "°C",
+      "default": 115,
+      "steps": [
+        0,
+        100,
+        105,
+        110,
+        115,
+        120,
+        125
+      ]
+    },
+    {
+      "key": "warnBoost",
+      "label": "Boost warning",
+      "type": "number",
+      "unit": "bar",
+      "default": 0,
+      "steps": [
+        0,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0
+      ],
+      "hidden": true
+    },
+    {
+      "key": "warnIntake",
+      "label": "Intake temperature warning",
+      "type": "number",
+      "unit": "°C",
+      "default": 0,
+      "steps": [
+        0,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75
+      ],
+      "hidden": true
+    },
+    {
+      "key": "warnOilP",
+      "label": "Low oil pressure warning",
+      "type": "number",
+      "unit": "bar",
+      "default": 0,
+      "steps": [
+        0,
+        0.5,
+        0.7,
+        1.0,
+        1.3,
+        1.5,
+        2.0
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gFlipLat",
+      "label": "G-meter: swap left / right",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "gFlipLong",
+      "label": "G-meter: brake on top",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "gRange",
+      "label": "G-meter range",
+      "type": "choice",
+      "default": 1.2,
+      "options": [
+        [
+          0.8,
+          "0.8 g"
+        ],
+        [
+          1.0,
+          "1.0 g"
+        ],
+        [
+          1.2,
+          "1.2 g"
+        ],
+        [
+          1.5,
+          "1.5 g"
+        ],
+        [
+          2.0,
+          "2.0 g"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gTrail",
+      "label": "G-meter trail",
+      "type": "choice",
+      "default": 2,
+      "options": [
+        [
+          0,
+          "Off"
+        ],
+        [
+          1,
+          "1 s"
+        ],
+        [
+          2,
+          "2 s"
+        ],
+        [
+          4,
+          "4 s"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "nightDim",
+      "label": "Night colours",
+      "type": "choice",
+      "default": "auto",
+      "options": [
+        [
+          "auto",
+          "Auto (dimmer after sunset)"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "backdrops",
+      "label": "Backgrounds (all themes; off: black)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "circuitColor",
+      "label": "Dial colour (Circuit)",
+      "type": "choice",
+      "default": "red",
+      "options": [
+        [
+          "red",
+          "Red"
+        ],
+        [
+          "yellow",
+          "Yellow"
+        ],
+        [
+          "blue",
+          "Blue"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "circuitMap",
+      "label": "Right dial with the map up (Circuit)",
+      "type": "choice",
+      "default": "map",
+      "options": [
+        [
+          "map",
+          "Waze map"
+        ],
+        [
+          "tyres",
+          "Tire pressures"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gialloFace",
+      "label": "Tach colour (Giallo)",
+      "type": "choice",
+      "default": "yellow",
+      "options": [
+        [
+          "yellow",
+          "Yellow"
+        ],
+        [
+          "red",
+          "Red"
+        ],
+        [
+          "silver",
+          "Silver"
+        ],
+        [
+          "dark",
+          "Gunmetal"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gialloRight",
+      "label": "Right panel (Giallo)",
+      "type": "choice",
+      "default": "gauges",
+      "options": [
+        [
+          "gauges",
+          "Gauges"
+        ],
+        [
+          "tires",
+          "Tires"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gialloBg",
+      "label": "Background (Giallo)",
+      "type": "choice",
+      "default": "carbon",
+      "options": [
+        [
+          "carbon",
+          "Carbon"
+        ],
+        [
+          "spot",
+          "Spotlight"
+        ],
+        [
+          "plain",
+          "Plain"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "vetroDial",
+      "label": "Dial colour (Vetro)",
+      "type": "choice",
+      "default": "black",
+      "options": [
+        [
+          "black",
+          "Black"
+        ],
+        [
+          "red",
+          "Red"
+        ],
+        [
+          "yellow",
+          "Yellow"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "vetroRev",
+      "label": "Rev display (Vetro)",
+      "type": "choice",
+      "default": "needle",
+      "options": [
+        [
+          "needle",
+          "Needle"
+        ],
+        [
+          "ladder",
+          "Lit ladder"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "vetroRight",
+      "label": "Right panel (Vetro)",
+      "type": "choice",
+      "default": "tyres",
+      "options": [
+        [
+          "tyres",
+          "Tires"
+        ],
+        [
+          "tuning",
+          "Tuning (AFR, HPFP, timing, knock)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "vetroBright",
+      "label": "Brighter look (Vetro)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "vetroPeak",
+      "label": "Peak boost (Vetro, Aero)",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    },
+    {
+      "key": "vetroHv",
+      "label": "HV battery gauge (Vetro, Hexa, Giallo; plug-in hybrids)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "aeroBackdrop",
+      "label": "Background (Aero)",
+      "type": "choice",
+      "default": "navy",
+      "options": [
+        [
+          "navy",
+          "Deep navy"
+        ],
+        [
+          "carbon",
+          "Carbon"
+        ],
+        [
+          "metal",
+          "Brushed metal"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "apexBackdrop",
+      "label": "Background (Apex)",
+      "type": "choice",
+      "default": "red",
+      "options": [
+        [
+          "red",
+          "Red glow at the sides"
+        ],
+        [
+          "carbon",
+          "Carbon, lit from the tach"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "tachResponse",
+      "label": "Tach response",
+      "type": "choice",
+      "default": "instant",
+      "options": [
+        [
+          "predict",
+          "Predictive (ahead of the car's readings)"
+        ],
+        [
+          "quick",
+          "Quick"
+        ],
+        [
+          "instant",
+          "Instant (may flicker at idle)"
+        ],
+        [
+          "smooth",
+          "Smooth (as BMW's)"
+        ]
+      ]
+    },
+    {
+      "key": "gearStyle",
+      "label": "Gear (Apex, Veloce)",
+      "type": "choice",
+      "default": "outline",
+      "options": [
+        [
+          "outline",
+          "Outlined"
+        ],
+        [
+          "solid",
+          "Solid"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gearSource",
+      "label": "Gear display",
+      "type": "choice",
+      "default": "car",
+      "options": [
+        [
+          "car",
+          "From the gearbox (BMW's signal)"
+        ],
+        [
+          "quick",
+          "Quick (worked out from speed and revs)"
+        ]
+      ]
+    },
+    {
+      "key": "tachSpeed",
+      "label": "Speed in the tach (Apex)",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    },
+    {
+      "key": "readingsCheck",
+      "label": "Readings check (shows readings a second on the status line)",
+      "type": "bool",
+      "default": false,
+      "hidden": true
+    },
+    {
+      "key": "dialGlow",
+      "label": "Glow round the gear (Apex)",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "red",
+          "Red"
+        ],
+        [
+          "white",
+          "White"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "leftStyle",
+      "label": "Left side (Apex)",
+      "type": "choice",
+      "default": "gauges",
+      "options": [
+        [
+          "bars",
+          "Bars"
+        ],
+        [
+          "gauges",
+          "Gauges"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "leftTop",
+      "label": "Left gauge, top (Apex, Circuit, Aero)",
+      "type": "choice",
+      "default": "boost",
+      "options": [
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "oil",
+          "Oil temp"
+        ],
+        [
+          "intake",
+          "Intake temp"
+        ],
+        [
+          "oilP",
+          "Oil pressure"
+        ],
+        [
+          "coolant",
+          "Water temp"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "leftBottom",
+      "label": "Left gauge, bottom (Apex, Circuit, Aero)",
+      "type": "choice",
+      "default": "oil",
+      "options": [
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "oil",
+          "Oil temp"
+        ],
+        [
+          "intake",
+          "Intake temp"
+        ],
+        [
+          "oilP",
+          "Oil pressure"
+        ],
+        [
+          "coolant",
+          "Water temp"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "gaugeFill",
+      "label": "Gauge fill (Apex, left side Gauges)",
+      "type": "choice",
+      "default": "striped",
+      "options": [
+        [
+          "striped",
+          "Striped"
+        ],
+        [
+          "solid",
+          "Solid"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "rightPanel",
+      "label": "Right side (Apex)",
+      "type": "choice",
+      "default": "performance",
+      "options": [
+        [
+          "performance",
+          "Performance (G-meter)"
+        ],
+        [
+          "tyres",
+          "Tire pressure"
+        ],
+        [
+          "power",
+          "Horsepower & torque"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "badge",
+      "label": "Badge",
+      "type": "choice",
+      "default": "none",
+      "options": [
+        [
+          "none",
+          "None"
+        ],
+        [
+          "128ti",
+          "128ti"
+        ],
+        [
+          "M135i",
+          "M135i"
+        ],
+        [
+          "228i",
+          "228i"
+        ],
+        [
+          "230i",
+          "230i"
+        ],
+        [
+          "M235i",
+          "M235i"
+        ],
+        [
+          "M240i",
+          "M240i"
+        ],
+        [
+          "320i",
+          "320i"
+        ],
+        [
+          "330i",
+          "330i"
+        ],
+        [
+          "330e",
+          "330e"
+        ],
+        [
+          "M340i",
+          "M340i"
+        ],
+        [
+          "430i",
+          "430i"
+        ],
+        [
+          "M440i",
+          "M440i"
+        ],
+        [
+          "i4 eDrive40",
+          "i4 eDrive40"
+        ],
+        [
+          "i4 M50",
+          "i4 M50"
+        ],
+        [
+          "530i",
+          "530i"
+        ],
+        [
+          "530e",
+          "530e"
+        ],
+        [
+          "540i",
+          "540i"
+        ],
+        [
+          "545e",
+          "545e"
+        ],
+        [
+          "M550i",
+          "M550i"
+        ],
+        [
+          "i5 M60",
+          "i5 M60"
+        ],
+        [
+          "740i",
+          "740i"
+        ],
+        [
+          "760i",
+          "760i"
+        ],
+        [
+          "i7 M70",
+          "i7 M70"
+        ],
+        [
+          "840i",
+          "840i"
+        ],
+        [
+          "M850i",
+          "M850i"
+        ],
+        [
+          "X1 M35i",
+          "X1 M35i"
+        ],
+        [
+          "X2 M35i",
+          "X2 M35i"
+        ],
+        [
+          "X3 30i",
+          "X3 30i"
+        ],
+        [
+          "X3 M40i",
+          "X3 M40i"
+        ],
+        [
+          "X3 M50",
+          "X3 M50"
+        ],
+        [
+          "X4 M40i",
+          "X4 M40i"
+        ],
+        [
+          "X5 40i",
+          "X5 40i"
+        ],
+        [
+          "X5 M60i",
+          "X5 M60i"
+        ],
+        [
+          "X6 M60i",
+          "X6 M60i"
+        ],
+        [
+          "X7 M60i",
+          "X7 M60i"
+        ],
+        [
+          "XM",
+          "XM"
+        ],
+        [
+          "Z4 30i",
+          "Z4 30i"
+        ],
+        [
+          "Z4 M40i",
+          "Z4 M40i"
+        ],
+        [
+          "i4",
+          "i4"
+        ],
+        [
+          "i5",
+          "i5"
+        ],
+        [
+          "i7",
+          "i7"
+        ],
+        [
+          "iX",
+          "iX"
+        ],
+        [
+          "iX M60",
+          "iX M60"
+        ],
+        [
+          "M2",
+          "M2"
+        ],
+        [
+          "M3",
+          "M3"
+        ],
+        [
+          "M4",
+          "M4"
+        ],
+        [
+          "M5",
+          "M5"
+        ],
+        [
+          "M8",
+          "M8"
+        ],
+        [
+          "X3 M",
+          "X3 M"
+        ],
+        [
+          "X4 M",
+          "X4 M"
+        ],
+        [
+          "X5 M",
+          "X5 M"
+        ],
+        [
+          "X6 M",
+          "X6 M"
+        ],
+        [
+          "B3",
+          "B3"
+        ],
+        [
+          "B4",
+          "B4"
+        ],
+        [
+          "B5",
+          "B5"
+        ],
+        [
+          "B8",
+          "B8"
+        ],
+        [
+          "XB7",
+          "XB7"
+        ],
+        [
+          "XD3",
+          "XD3"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "badgeBMW",
+      "label": "BMW lettering on the badge",
+      "type": "bool",
+      "default": true,
+      "hidden": true
+    },
+    {
+      "key": "demo",
+      "label": "Demo data",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "auto",
+          "Auto (until the car sends data)"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ],
+      "hidden": true
+    }
+  ],
+  "config": {
+    "target": "panel",
+    "statusName": "Cluster",
+    "socketPath": "/dev/shm/cluster-render/render.sock",
+    "utcOffsetMinutes": null,
+    "waze": {
+      "comment": "Show Waze map inside the theme (shared/waze.js): waze-on-cluster's status file (read every second) and its control socket (one short 'start' command, then closed). Paths from waze-on-cluster 0.9.3.",
+      "status": "/run/waze-on-cluster/status.json",
+      "control": "/dev/shm/waze-on-cluster/ctl.sock"
+    },
+    "_comment": "Experimental 1920x720 panel; keep original bottom strip; B47 target, values unverified on vehicle.",
+    "dme": {
+      "comment": "Boost from the engine unit (DME, ecu 18) over read-only UDS 0x22, only while the sport display sends no boost and a boost readout is shown. Absolute kPa, the outside air pressure (baro) is subtracted. Candidates tried in order, the first plausible one wins. From cauliflowermossgrape's car_vitals (MIT). Intake air temperature the same way (config.dme.intake, every 2 s, only while an intake readout shows); candidates from cruzen991/Cluster's signal table (MIT), unverified on this car. Oil pressure the same way (config.dme.oilP, absolute kPa, the outside air pressure subtracted; twice a second while an oil pressure gauge shows); identifiers from cauliflowermossgrape's Live Data (DME8FF_R), unverified on an S58.",
+      "ecu": 18,
+      "boost": [
+        {
+          "did": "F470",
+          "bytes": 2,
+          "at": 3,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x70 boost pressure control: actual boost pressure sensor A (absolute), 1/32 kPa"
+        },
+        {
+          "did": "F487",
+          "bytes": 2,
+          "at": 1,
+          "factor": 0.03125,
+          "offset": 0,
+          "min": 20,
+          "max": 600,
+          "note": "OBD PID 0x87 intake manifold absolute pressure sensor A, 1/32 kPa"
+        },
+        {
+          "did": "F40B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD PID 0x0B intake manifold absolute pressure, kPa (max 255 = 1.5 bar boost)"
+        },
+        {
+          "obd": "0B",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 20,
+          "max": 255,
+          "note": "OBD service 01 PID 0x0B (same as F40B)"
+        }
+      ],
+      "baro": [
+        {
+          "did": "F433",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD PID 0x33 barometric pressure, kPa (101.3 when not available)"
+        },
+        {
+          "obd": "33",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": 0,
+          "min": 50,
+          "max": 115,
+          "note": "OBD service 01 PID 0x33 (same as F433)"
+        }
+      ],
+      "intake": [
+        {
+          "did": "F40F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD PID 0x0F intake air temperature, C + 40"
+        },
+        {
+          "did": "F477",
+          "bytes": 1,
+          "at": 1,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD PID 0x77 charge air cooler temperature, bank 1 sensor 1 (byte after the support byte), C + 40"
+        },
+        {
+          "obd": "0F",
+          "bytes": 1,
+          "at": 0,
+          "factor": 1,
+          "offset": -40,
+          "min": -35,
+          "max": 150,
+          "note": "OBD service 01 PID 0x0F (same as F40F)"
+        }
+      ],
+      "oilP": [
+        {
+          "did": "4436",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 50,
+          "max": 1500,
+          "note": "BMW I_DRUCK_OEL_IST_ABS, oil pressure actual (absolute), hPa (DME8FF_R: B58 / B48 / B38; unverified on the S58)"
+        },
+        {
+          "did": "586F",
+          "bytes": 2,
+          "at": 0,
+          "signed": true,
+          "factor": 0.1,
+          "offset": 0,
+          "min": 50,
+          "max": 1500,
+          "note": "BMW OELDRUCK, oil pressure, hPa (absolute, as Live Data reads it)"
+        }
+      ],
+      "tune": {
+        "comment": "Vetro's Tuning tiles (setting vetroRight): BMW DME identifiers from cauliflowermossgrape's Live Data (DME8FF_R: B58 / B48 / B38; unverified on the S58; its oil pressure identifiers answer there), the OBD PIDs as fallbacks",
+        "lambda": [
+          {
+            "did": "5889",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.000244140625,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "ILAG1 lambda actual"
+          },
+          {
+            "did": "5640",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.00024414,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "LAMBDA_SONDE_IST lambda from the sensor"
+          },
+          {
+            "obd": "34",
+            "bytes": 2,
+            "at": 0,
+            "factor": 3.0517578125e-05,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "OBD 0x34 O2 sensor 1 equivalence ratio"
+          }
+        ],
+        "lambdaT": [
+          {
+            "did": "5816",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.000244140625,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "S_LAMBDA_SOLLWERT lambda target"
+          },
+          {
+            "obd": "44",
+            "bytes": 2,
+            "at": 0,
+            "factor": 3.0517578125e-05,
+            "min": 0.5,
+            "max": 1.6,
+            "note": "OBD 0x44 commanded equivalence ratio"
+          }
+        ],
+        "rail": [
+          {
+            "did": "58EF",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.0005,
+            "min": 0.2,
+            "max": 40,
+            "note": "I_DRUCK_RAIL_ABS_FILT rail pressure, MPa"
+          },
+          {
+            "did": "5658",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.002,
+            "min": 0.2,
+            "max": 40,
+            "note": "I_DRUCK_RAIL_ABS_FILT_NEU rail pressure, MPa"
+          },
+          {
+            "obd": "23",
+            "bytes": 2,
+            "at": 0,
+            "factor": 0.01,
+            "min": 0.2,
+            "max": 40,
+            "note": "OBD 0x23 fuel rail gauge pressure, 10 kPa per bit: MPa"
+          }
+        ],
+        "ign": [
+          {
+            "did": "59FA",
+            "bytes": 1,
+            "at": 0,
+            "signed": true,
+            "factor": 0.75,
+            "min": -40,
+            "max": 60,
+            "note": "I_ZUENDWINKEL ignition angle, deg"
+          },
+          {
+            "obd": "0E",
+            "bytes": 1,
+            "at": 0,
+            "factor": 0.5,
+            "offset": -64,
+            "min": -40,
+            "max": 60,
+            "note": "OBD 0x0E timing advance"
+          }
+        ],
+        "kr": [
+          {
+            "did": "554C",
+            "bytes": 1,
+            "at": 0,
+            "signed": true,
+            "factor": 0.375,
+            "min": -20,
+            "max": 20,
+            "note": "MITTELW_ZYLIND_ZWSPAET_KR knock control retard, mean, deg"
+          }
+        ]
+      }
+    },
+    "tankLitres": 66,
+    "engine": {
+      "torqueNm": 400,
+      "powerKw": 140
+    }
+  }
+}

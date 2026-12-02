@@ -14,12 +14,12 @@ import sys
 import tarfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VENDOR = {'dpf': 'dpf_core', 'iconix_sounds': 'iconix_core', 'smartx_audio_test': 'iconix_core'}
+VENDOR = {'custom_cluster': 'custom_cluster_core'}
 
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in VENDOR:
-        sys.exit('Usage: python kit/tools/build.py <dpf|iconix_sounds|smartx_audio_test> [--preview-only]')
+        sys.exit('Usage: python kit/tools/build.py <custom_cluster> [--preview-only]')
     app = sys.argv[1]
     root = ROOT / 'vendors' / VENDOR[app]
     spec = json.loads((ROOT / 'apps' / app / 'app.json').read_text(encoding='utf-8'))
@@ -29,6 +29,9 @@ def main():
     dist.mkdir(parents=True, exist_ok=True)
     expected = dist / name
     preview = '--preview-only' in sys.argv[2:]
+
+    if app == 'custom_cluster' and preview:
+        sys.exit('Custom Cluster: open vendors/custom_cluster_core/Classic_M_Studio.html for preview')
 
     # Upstream builds run from their own source trees. MGU_OUT indicates a store
     # build; make it absolute and point it at the directory the Store checks.
@@ -41,6 +44,10 @@ def main():
     vendor_sdk = root / 'oap-sdk'
     if sdk.is_dir() and not vendor_sdk.exists():
         vendor_sdk.symlink_to(sdk.resolve(), target_is_directory=True)
+    if app == 'custom_cluster' and not preview:
+        vendor_expected = root / 'dist' / name
+        if vendor_expected.exists():
+            vendor_expected.unlink()  # never reuse an old vendor build
     if not preview and expected.exists():
         expected.unlink()  # a prior build must not hide missing output
 
