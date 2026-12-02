@@ -1,3 +1,8 @@
+## 1.0.6 DEV – Store output fix
+- Always write the declared dist archive, also in Store mode. Mirror identical bytes to MGU_OUT if different.
+- Use the assigned Store ID consistently.
+- No changes to Classic M V5 artwork or vehicle logic.
+
 ## 1.0.5 DEV – Store build fix
 - Use upstream generic builder directly; honor Store-remapped application IDs.
 - Flatten build dependencies; no vendor wrapper or duplicate app source.

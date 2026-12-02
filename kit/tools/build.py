@@ -403,7 +403,9 @@ def build(app_id, language='en'):
         raise SystemExit('BMW oap-sdk missing; use the Store or Bench simulator.')
     spec = json.load(open(os.path.join(APPS, app_id, 'app.json'), encoding='utf-8'))
     spec = localize_spec(spec, language)
-    spec.setdefault('id', app_id)
+    # The Store may rename an app to avoid an existing global app ID.
+    # Use the assigned ID consistently in manifest/UI/package generation.
+    spec['id'] = app_id
     ver = spec['version']
     stage = os.path.join(DIST, app_id)
     shutil.rmtree(stage, ignore_errors=True)
@@ -584,13 +586,19 @@ def build(app_id, language='en'):
 
     # --- archives ---
     os.makedirs(DIST, exist_ok=True)
-    npm_dir = os.environ.get('MGU_OUT') if store_build else DIST
-    os.makedirs(npm_dir, exist_ok=True)
-    npm = os.path.join(npm_dir, f'{app_id}@{ver}.tgz')
+    # mgu-repo.json explicitly declares dist/{id}@{version}.tgz.
+    # Always write that path, even if MGU_OUT points elsewhere. Also mirror
+    # the exact archive to MGU_OUT for Store versions that discover it there.
+    npm = os.path.join(DIST, f'{app_id}@{ver}.tgz')
     with gz_header_free(npm) as gz, tarfile.open(fileobj=gz, mode='w') as tf:
         tf.add(src, arcname='package')
     if store_build:
-        print(f'{app_id} {ver}: Store package {npm} ({os.path.getsize(npm) // 1024} KiB)')
+        npm_dir = os.path.abspath(os.environ['MGU_OUT'])
+        os.makedirs(npm_dir, exist_ok=True)
+        store_npm = os.path.join(npm_dir, os.path.basename(npm))
+        if os.path.realpath(store_npm) != os.path.realpath(npm):
+            shutil.copyfile(npm, store_npm)
+        print(f'{app_id} {ver}: Store package {npm} ({os.path.getsize(npm) // 1024} KiB); MGU_OUT: {store_npm}')
     else:
         bundle = os.path.join(DIST, f'{app_id}@{ver}.mgu')
         with gz_header_free(bundle) as gz, tarfile.open(fileobj=gz, mode='w') as tf:

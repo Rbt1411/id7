@@ -1,6 +1,6 @@
 # Custom Cluster – Classic M V5
 
-Experimentelle Custom-Cluster-App für BMW iDrive 7. Version **1.0.5 DEV**, 330 km/h, 6.000 U/min, plastische Rundinstrumente. Einzige App im Repository: `custom_cluster`.
+Experimentelle Custom-Cluster-App für BMW iDrive 7. Version **1.0.6 DEV**, 330 km/h, 6.000 U/min, plastische Rundinstrumente. Einzige App im Repository: `custom_cluster`.
 
 ## MGU Store
 
@@ -10,6 +10,8 @@ Experimentelle Custom-Cluster-App für BMW iDrive 7. Version **1.0.5 DEV**, 330 
 - App: `apps/custom_cluster/app.json`
 - Build: `python kit/tools/build.py custom_cluster` im MGU Store (`MGU_OUT`). Ein eigenständiger Build außerhalb des Stores benötigt ein kompatibles echtes OAP-SDK.
 - Build-Quellen und Bibliotheken: `kit/` und `shared/`. Der Store kann die App bei einer ID-Kollision unter `custom_cluster2` (oder höher) bauen; der ursprüngliche generische Builder verarbeitet die zugewiesene ID.
+
+Der Builder schreibt das im Katalog deklarierte Paket `dist/{id}@{version}.tgz` und spiegelt es bei abweichendem Pfad nach `MGU_OUT`.
 
 ## Vorschau und Entwicklung
 
