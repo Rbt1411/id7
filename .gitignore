@@ -1,11 +1,6 @@
-# build output and the BMW oap-sdk (not redistributable: the Store makes it on the car)
+node_modules/
 dist/
-oap-sdk/
-*.log
-bench/.data/
-# the emulator's saved settings (kit/tools/emu.js)
-preview/
+*.tgz
+*.mgu
+/oap-sdk/
 __pycache__/
-# agent worktrees and local tool state
-.claude/
-# Custom Cluster – Classic M

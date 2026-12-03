@@ -1,23 +1,32 @@
 {
   "schema": 1,
-  "apps": {
-    "path": "apps/*",
-    "manifest": "app.json",
-    "icon": "icon.png",
-    "mguHmi": [
-      "ID7"
-    ],
-    "build": {
-      "python": "kit/tools/build.py",
-      "args": [
-        "{id}"
+  "components": [
+    {
+      "id": "idv7lol",
+      "kind": "app",
+      "path": "apps/idv7lol",
+      "title": "Custom Cluster",
+      "description": "nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.",
+      "mguHmi": [
+        "ID7"
       ],
-      "sdk": "oap-sdk",
-      "output": "dist/{id}@{version}.tgz",
-      "shared": [
-        "kit",
-        "shared"
-      ]
+      "requires": {
+        "cluster-render": "0.6.4",
+        "mgu-deploy": "0.8.19"
+      },
+      "build": {
+        "python": "kit/tools/build.py",
+        "args": [
+          "idv7lol"
+        ],
+        "sdk": "oap-sdk",
+        "shared": [
+          "kit",
+          "oap-sdk"
+        ],
+        "output": "dist/idv7lol@{version}.tgz",
+        "network": []
+      }
     }
-  }
+  ]
 }

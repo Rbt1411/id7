@@ -1,0 +1,53 @@
+name: Custom Cluster – build MGU Store source
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/**'
+      - 'scripts/**'
+      - 'mgu-repo.json'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: custom-cluster-main
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile the theme and check the car app
+        run: python3 scripts/build.py
+      - name: Archive the generated MGU Store source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Custom-Cluster-MGU-source
+          path: |
+            apps/idv7lol/
+            kit/
+            mgu-repo.json
+            LICENSE
+            THIRD_PARTY_NOTICES.md
+            themes/
+            scripts/
+          if-no-files-found: error
+      - name: Publish generated source to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f apps/idv7lol kit mgu-repo.json LICENSE
+          if git diff --cached --quiet; then
+            echo 'No generated changes'
+          else
+            git commit -m 'Build Custom Cluster 1.0.0 from pinned idv7lol source'
+            git push origin HEAD:main
+          fi

@@ -1,30 +1,46 @@
-# Custom Cluster – Classic M V5
+# Custom Cluster – nLCI Kombi
 
-Experimentelle Custom-Cluster-App für BMW iDrive 7. Version **1.0.7 DEV**, 330 km/h, 6.000 U/min, plastische Rundinstrumente. Einzige App im Repository: `custom_cluster`.
+Version 1.0.0 | Rbt1411/id7 | BMW iDrive 7
 
-## MGU Store
+Dieses Repository ersetzt die alten Apps vollständig. Es enthält das eigene Theme und einen automatisierten Build, der den originalen idv7lol-Compiler und die Fahrzeug-App aus einem festgelegten Quellcode-Stand verwendet. Es wird nur **nLCI Kombi** eingebaut. Die Fahrzeug-App erscheint als **Custom Cluster**; intern bleibt die App-ID `idv7lol`, damit der originale Renderer-Client und die BMW-App-Identität unverändert bleiben.
 
-- Repository: `Rbt1411/id7`
-- Branch: `main`
-- Katalog: `mgu-repo.json`
-- App: `apps/custom_cluster/app.json`
-- Build: `python kit/tools/build.py custom_cluster` im MGU Store (`MGU_OUT`). Ein eigenständiger Build außerhalb des Stores benötigt ein kompatibles echtes OAP-SDK.
-- Build-Quellen und Bibliotheken: `kit/` und `shared/`. Der Store kann die App bei einer ID-Kollision unter `custom_cluster2` (oder höher) bauen; der ursprüngliche generische Builder verarbeitet die zugewiesene ID.
+## Wichtig: Status dieser ZIP-Datei
 
-Der Builder schreibt das im Katalog deklarierte Paket `dist/{id}@{version}.tgz` und spiegelt es bei abweichendem Pfad nach `MGU_OUT`.
+Das Theme und der Build sind vorbereitet, aber die Fahrzeug-App ist in dieser ZIP noch nicht kompiliert. Der Quellcode-Download war in der Erstellungsumgebung nicht möglich. GitHub Actions führt die Kompilierung und einen Offline-Preview-Build aus. Die `mgu-repo.json` liegt bereits im Hauptordner. Die darin referenzierten App- und Kit-Dateien werden erst beim erfolgreichen Build erzeugt. Erst dann ist die Quelle für den MGU Store vollständig. Der proprietäre BMW SDK wird nicht mitgeliefert; der MGU Store nutzt das SDK vom Fahrzeug. Es wurde kein Test im BMW durchgeführt.
 
-## Vorschau und Entwicklung
+## 1. GitHub
 
-Die interaktive Vorschau `Classic_M_Studio.html` verwendet simulierte Werte. Bench starten: im Repository-Ordner `node bench/server.js custom_cluster`; anschließend `http://localhost:8078` öffnen. Siehe [Cluster-README](README.development.md).
+1. Sicherung des alten Repository-Inhalts anlegen. Alle alten Dateien im Arbeitsverzeichnis des Repositorys entfernen (den `.git`-Ordner behalten). Inhalt dieser ZIP in das Arbeitsverzeichnis kopieren, einschließlich `.github` und `.gitignore`. Kein zusätzlicher Unterordner.
+2. Änderungen committen und nach `main` pushen. Alternativ ein leeres Repository verwenden. **Achtung:** Das Theme ist mit `personal use` gekennzeichnet; vor einem öffentlichen Upload Bild- und Nutzungsrechte prüfen, sonst privat halten.
+3. Unter GitHub → Actions → `Custom Cluster – build MGU Store source` den Workflow ansehen oder mit `Run workflow` auf `main` starten. Falls Actions deaktiviert sind, aktivieren. Der Workflow benötigt Schreibrechte für `contents` und einen Branch, der den Bot-Push zulässt. Wenn die automatische Veröffentlichung nicht erlaubt ist, kann bei erfolgreicher Kompilierung das Artefakt `Custom-Cluster-MGU-source` heruntergeladen und dessen Inhalt selbst committed werden.
+4. Erst nach erfolgreichem Build und Veröffentlichung auf `main` prüfen, dass `mgu-repo.json`, `apps/idv7lol/app.json` und `kit/tools/build.py` auf `main` sichtbar sind.
 
-## Rendering-Fix 1.0.7
+## 2. MGU Store
 
-Der V5-Hintergrund wird vorab gerendert (960 × 320 RGBA, auf 1920 × 640 skaliert). Ein transparenter Shader zeichnet die Live-Zeiger und RPM-Bereiche; Beschriftungen und Fahrzeugdaten bleiben getrennte Text-Layer. Der Bench meldet 8 Layer und 13,2 MiB. Bei ausdrücklich abgelehnten Layern versucht die App, auf BMW Original zurückzufallen und den Fehler anzuzeigen. Bei vom BMW-System belegter Anzeige wartet sie weiterhin; die BMW-Slot-Arbitration und Warnungslogik wurden nicht umgangen. Der tatsächliche Fahrzeugfehler ist nicht sicher diagnostiziert, solange das Renderer-Log fehlt.
+- Den bisherigen Custom Cluster und gegebenenfalls das Original-idv7lol deaktivieren/deinstallieren, da dieselbe interne App-ID wie beim Original verwendet wird und zwei gleichzeitig aktive Cluster-Apps Konflikte auslösen können. Original-BMW-Tacho muss wieder sichtbar sein.
+- In Settings → Sources → Add GitHub repository: `Rbt1411/id7`, **Branch → main** auswählen, nicht Releases.
+- App **Custom Cluster** 1.0.0 installieren. Die Original-Abhängigkeiten bleiben `cluster-render` ≥ 0.6.4 und `mgu-deploy` ≥ 0.8.19.
+- App öffnen, Theme `nLCI Kombi` auswählen, im Stand über Show aktivieren. Standardmäßig bleibt das Original-Kombi sichtbar, bis Show aktiviert wird.
+- Bei fehlenden, unplausiblen oder verdeckten Fahrzeuganzeigen das Theme sofort abschalten. Die Warnanzeigen, Nadelkalibrierung, Geschwindigkeit und Rückkehr zum Werksdisplay müssen geprüft werden. Der Beta-Quellcode wurde nicht in deinem BMW G31 geprüft. Die Verkehrszeichenerkennung ist im Katalog vorhanden, aber die echte Datenanbindung in dieser App-Version nicht bestätigt.
 
-## Sicherheit
+## 3. Änderungen am Theme
 
-Ein kompatibler laufender `cluster-render`-Dienst ist erforderlich und nicht enthalten. BMW Original ist Standard, Autostart ist aus. Nur im Stand testen; vor dem Fahren BMW Original wiederherstellen. Warnanzeigen, Daten und Verhalten im Fahrzeug sind noch nicht verifiziert. Keine SDK-Stubs oder Simulator-Builds im Fahrzeug installieren.
+`themes/nlci-kombi/theme.json` enthält das vom Nutzer hochgeladene Layout mit 24 Komponenten. Positionen, Größen, Farben und Nadelbilder sind bis auf das Durchschnittsverbrauchsfeld unverändert. Drei gezielte Funktionskorrekturen:
 
-## Lizenzen
+- Tanknadel (`fuel.level` ist Prozent): Maximum 100 statt 66.
+- Durchschnittsverbrauch: leeres Textfeld erhält `AVG {value} {unit}` mit einer Nachkommastelle, mittig unter der Verbrauchs-Bar; das überlappende statische Einheitenfeld wird ausgeblendet.
+- Tempolimit: Schild und Wert nur bei positivem Signal anzeigen, nicht bei unbekanntem Limit.
 
-Siehe [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) und die Originalhinweise der übernommenen Komponenten.
+Nicht verwendete Bildassets wurden entfernt; Theme-ID, Name, Versionsnummer und Autorenmetadaten wurden aktualisiert. Der Hinweis `personal use` bleibt unverändert. Das Außentemperaturfeld ragt in der Vorlage rechts über den Canvas hinaus; im Studio und am stehenden Fahrzeug prüfen. Die geänderte JSON kann auch im Studio als `.idv7theme` gespeichert/geöffnet werden.
+
+## 4. Lokaler Build (optional)
+
+Mit Git, Node.js 24 und Python 3 auf dem PC:
+
+```powershell
+python scripts/build.py
+```
+
+Das Skript lädt das festgelegte Upstream-Tag in ein temporäres Verzeichnis, prüft den Commit, führt npm ci und die TypeScript-Builds aus, kompiliert ausschließlich das eigene Theme und erzeugt die Store-Quelle. Internetzugang ist beim Build notwendig. Änderungen am Design: Theme-Datei bearbeiten und erneut bauen. Für veröffentlichte Updates `VERSION` im Buildskript sowie Theme-Version erhöhen.
+
+Quellcode und Hinweise: siehe `THIRD_PARTY_NOTICES.md` und `LICENSE`.
