@@ -14,7 +14,7 @@ TAG = 'v0.2.0-beta.7'
 COMMIT = '00d276e40a2bbe6bbd36901ea76dc64b71597eab'
 APP_ID = 'idv7lol'  # retain the renderer owner and BMW app identity
 TITLE = 'Custom Cluster'
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 DESCRIPTION = 'nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.'
 
 def run(*args, cwd):

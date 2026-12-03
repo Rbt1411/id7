@@ -48,6 +48,6 @@ jobs:
           if git diff --cached --quiet; then
             echo 'No generated changes'
           else
-            git commit -m 'Build Custom Cluster 1.0.0 from pinned idv7lol source'
+            git commit -m 'Build Custom Cluster 1.0.1 from pinned idv7lol source'
             git push origin HEAD:main
           fi
