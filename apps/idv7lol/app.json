@@ -2,7 +2,7 @@
   "id": "idv7lol",
   "title": "Custom Cluster",
   "description": "nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "startType": "autostart",
   "vendor": "custom",
   "license": "GPL-3.0-or-later",
