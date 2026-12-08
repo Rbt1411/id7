@@ -1,0 +1,45 @@
+[
+  {
+    "id": "lfb-enginesound",
+    "kind": "tool",
+    "path": "enginesound/tool/lfb-enginesound",
+    "title": "Engine Sound service",
+    "description": "Synthesizes the engine sound live from the car's rpm, gear and load and plays it on the car's speakers through SmartX; the sound engines Simulate and Enhance (and the legacy Waveguide, Replica); driven by the Engine Sound app",
+    "mguHmi": [
+      "ID7"
+    ],
+    "requires": {
+      "mgu-deploy": "0.7.0"
+    }
+  },
+  {
+    "id": "lfb_enginesound",
+    "kind": "app",
+    "path": "enginesound/apps/lfb_enginesound",
+    "manifest": "app.json",
+    "title": "Engine Sound",
+    "description": "A synthesized engine sound (Inline 6, V8, V12, or bass for the car's own diesel) on the car's speakers, following the car's real rpm, gear and load; exclusive or over the music",
+    "mguHmi": [
+      "ID7"
+    ],
+    "requires": {
+      "lfb-enginesound": "1.3.0"
+    },
+    "icon": "icon.png",
+    "build": {
+      "python": "enginesound/kit/tools/build.py",
+      "args": [
+        "{id}"
+      ],
+      "sdk": "enginesound/oap-sdk",
+      "output": "enginesound/dist/{id}@{version}.tgz",
+      "shared": [
+        "enginesound/kit/runtime",
+        "enginesound/kit/platform",
+        "enginesound/kit/localization",
+        "enginesound/kit/tools"
+      ],
+      "network": []
+    }
+  }
+]

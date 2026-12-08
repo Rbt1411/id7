@@ -4,9 +4,8 @@ on:
     branches: [main]
     paths:
       - 'themes/**'
-      - 'scripts/**'
-      - 'mgu-repo.json'
-      - '.github/workflows/build.yml'
+    # Changes only to build infrastructure can be rebuilt with workflow_dispatch.
+    # Adding another Store app must not recompile or modify the existing cluster.
   workflow_dispatch:
 permissions:
   contents: write

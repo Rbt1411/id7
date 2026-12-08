@@ -90,8 +90,11 @@ def main():
         if component['id'] != APP_ID or component['path'] != 'apps/'+APP_ID:
             raise SystemExit('Unexpected upstream manifest')
         component.update(title=TITLE, description=DESCRIPTION)
-        manifest['components']=[component]
-        write_json(work/'mgu-repo.json',manifest)
+        # Preserve independently built Store components (e.g. Engine Sound). Never regenerate their files.
+        existing_path = ROOT/'mgu-repo.json'
+        existing = read_json(existing_path) if existing_path.exists() else {'schema': 1, 'components': []}
+        existing['components'] = [component] + [c for c in existing.get('components', []) if c.get('id') != APP_ID]
+        write_json(work/'mgu-repo.json',existing)
         # Structural and JavaScript checks. The BMW SDK is obtained by the MGU Store
         # from the vehicle, so we do not bundle or redistribute a proprietary SDK.
         for f in sorted(app.glob('*.js')):
