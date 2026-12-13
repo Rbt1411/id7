@@ -1,14 +1,24 @@
-# Custom Cluster – nLCI Kombi
+# M Performance Diesel – BMW G31 LCI 520d (B47)
 
-Version 1.0.0 | Rbt1411/id7 | BMW iDrive 7
+This repository packages the `idv7lol` cluster application with one bundled theme: **M Performance Diesel**. The visual design is based on the supplied floating BMW M instrument-cluster reference, with a diesel tachometer scaled from 0–6000 rpm and the red band beginning at 4500 rpm. The app reads vehicle signals and draws through the existing `cluster-render` integration.
 
+## Build and installation
 
-## Engine Sound 1.3.0
+Upload the repository to GitHub. The included GitHub Actions workflow compiles the theme against the pinned upstream `idv7lol` release and publishes a build artifact named `M-Performance-Diesel-MGU-source`. The MGU Store build path uses the SDK available on the vehicle; proprietary BMW SDK files are deliberately not included in this repository.
 
-Separates Motorsound-Projekt (iDrive 7). Original von [loenne007](https://github.com/loenne007/idrive-enginesound), MIT. Tacho-App, Theme und Tacho-Kit bleiben in ihren bisherigen Ordnern.
+The app keeps the existing internal component ID `idv7lol` because the renderer and deployment integration are registered against that ID. The visible app/theme name is M Performance Diesel. The cluster display remains off by default; enable it only after installation and verify it while stationary. The app does not write to vehicle ECUs.
 
-**Erst nach erfolgreichem GitHub-Actions-Workflow `Engine Sound – build and publish MGU Store source`** werden die vier für die MGU kompilierten Sound-Engines und die beiden Store-Einträge gemeinsam auf `main` veröffentlicht. Bis dahin zeigt der MGU Store nur den bisherigen Tacho an. Unter Actions bei Bedarf den Engine-Sound-Workflow auf `main` manuell starten. Danach die Quelle `Rbt1411/id7`, Branch `main`, im MGU Store aktualisieren und `Engine Sound` installieren/aktualisieren. Der Dienst `lfb-enginesound` 1.3.0 ist eine automatische Abhängigkeit.
+## Vehicle-specific scope
 
-Testton: drei kurze 880-Hz-Signale statt einer 10-Sekunden-Serie. Angeforderter ALSA-Puffer 96 ms (Fallback 64 ms), tatsächlicher Puffer abhängig von SmartX, begrenzte Warteschlange für Teilwrites, sanfte 12-ms-Einblendung nach Aussetzern. Original-Speaker-Protection und die AudioManager-Routen bleiben erhalten.
+Target: BMW 5 Series G31 LCI, 520d B47, 190 PS, iDrive 7 / MGU, 12.3-inch instrument cluster. This target is based on the supplied vehicle details and has not been validated on the user's vehicle. Signal availability, gear decoding, gauge alignment, needle pivot, and renderer compatibility must be confirmed in the car before normal driving.
 
-Keine getestete Fahrzeugfreigabe: zunächst im Stand mit geringer Lautstärke testen. Bei Störungen App ausschalten und Diagnose/Dropouts prüfen. Keine parallelen alternativen Builds derselben App/Dienst-ID installieren. Falls Engine Sound bereits von einer anderen Quelle installiert ist und der Store eine zweite App anbietet, die alte Engine-Sound-App zuerst ausschalten, ihre Einstellungen notieren und sie entfernen (nur Engine Sound, nicht Custom Cluster). Der BMW SDK wird erst auf der MGU ergänzt und ist nicht Teil dieses Repositories. Tacho-Workflow: automatisch bei Theme-Änderungen; bei reinen Änderungen an dessen Build-Skript manuell starten.
+## Included / excluded
+
+- One built-in theme: M Performance Diesel.
+- Live speed, engine rpm, fuel level, oil temperature, gear, range, drive mode and outside temperature where the vehicle exposes the corresponding signals.
+- No separate engine-sound app is declared in `mgu-repo.json`. No engine-sound package is bundled here.
+- Iconix-related files from the supplied repository are not changed.
+
+## Licensing
+
+The application retains its upstream GPL-3.0-or-later license and existing third-party notices. The MGU Styles package is not copied or redistributed; its package is marked UNLICENSED. The theme uses user-supplied reference imagery and assets.

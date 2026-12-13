@@ -60,7 +60,7 @@ mgu.run({
     const { ui, settings, log } = ctx;
     const version = (ctx.spec && ctx.spec.version) || '0.0.0';
     log.info(
-      'idv7lol ' + version + ' starting; themes: ' + index.themes.map((t) => t.id).join(', '),
+      'M Performance Diesel ' + version + ' starting; themes: ' + index.themes.map((t) => t.id).join(', '),
     );
 
     const showing = () => settings.get('show') === 'on';
@@ -71,7 +71,7 @@ mgu.run({
         Date.now(),
         Number(settings.get('utcOffset')) || 0,
       );
-    const vehicle = startVehicle(ctx, { redline: 7000 });
+    const vehicle = startVehicle(ctx, { redline: 4500 });
 
     const library = new ThemeLibrary({ dataDir: ctx.dataDir || process.cwd(), log });
     const themeKeys = () => index.themes.map((t) => t.id).concat(library.list().map((t) => t.key));
@@ -280,7 +280,7 @@ mgu.run({
           source: vs.demo ? 'Demo' : vehicle.live() ? 'Live' : 'Not live',
           speed: store.number('vehicle.speed'),
           rpm: store.number('engine.rpm'),
-          redline: 7000,
+          redline: 4500,
           gear: text('transmission.gear'),
           programme: text('transmission.mode'),
           fuelPct: store.number('fuel.level'),

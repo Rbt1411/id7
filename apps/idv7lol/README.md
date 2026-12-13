@@ -1,4 +1,4 @@
-# idv7lol MGU app
+# M Performance Diesel MGU app
 
 The app that runs on the BMW iDrive 7 head unit and draws a compiled idv7lol theme on the
 instrument cluster through the `cluster-render` service. The MGU Store builds it from this

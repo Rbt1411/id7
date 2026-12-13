@@ -5,8 +5,8 @@
       "id": "idv7lol",
       "kind": "app",
       "path": "apps/idv7lol",
-      "title": "Custom Cluster",
-      "description": "nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.",
+      "title": "M Performance Diesel",
+      "description": "M Performance Diesel cluster for BMW G31 LCI 520d B47 (190 PS).",
       "mguHmi": [
         "ID7"
       ],

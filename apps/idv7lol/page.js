@@ -374,7 +374,7 @@ function dataPage(cv, t, m) {
   head('ENGINE', 1104, y0 + 30);
   label(cv, fmt(m.rpm), 1104, y0 + 94, 58, t.text, { font: 'num' });
   label(cv, 'rpm', 1290, y0 + 94, 20, t.dim);
-  meter(cv, t, 1350, y0 + 76, 186, isNum(m.rpm) ? m.rpm / (m.redline || 7000) : 0, ACCENT);
+  meter(cv, t, 1350, y0 + 76, 186, isNum(m.rpm) ? m.rpm / (m.redline || 4500) : 0, ACCENT);
   // gear and shift programme
   card(cv, t, 1080, y0 + 132, 232, 118);
   head('GEAR', 1104, y0 + 162);

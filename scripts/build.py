@@ -13,9 +13,9 @@ UPSTREAM = 'https://github.com/ALMSTRA/idv7lol.git'
 TAG = 'v0.2.0-beta.7'
 COMMIT = '00d276e40a2bbe6bbd36901ea76dc64b71597eab'
 APP_ID = 'idv7lol'  # retain the renderer owner and BMW app identity
-TITLE = 'Custom Cluster'
-VERSION = '1.0.1'
-DESCRIPTION = 'nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.'
+TITLE = 'M Performance Diesel'
+VERSION = '1.0.2'
+DESCRIPTION = 'M Performance Diesel cluster for BMW G31 LCI 520d B47 (190 PS).'
 
 def run(*args, cwd):
     print('+', ' '.join(map(str, args)), flush=True)
@@ -71,9 +71,9 @@ def main():
             if screen.get('title') == 'idv7lol':
                 screen['title'] = TITLE
         theme_setting = next(s for s in spec['settings'] if s['key']=='clusterTheme')
-        if theme_setting['options'] != [['nlci-kombi','nLCI Kombi']]:
+        if theme_setting['options'] != [['m-performance-diesel','M Performance Diesel']]:
             raise SystemExit('Unexpected compiled themes: '+repr(theme_setting['options']))
-        theme_setting['default']='nlci-kombi'
+        theme_setting['default']='m-performance-diesel'
         # Factory display is the safe initial state.
         next(s for s in spec['settings'] if s['key']=='show')['default']='off'
         write_json(app/'app.json',spec)
@@ -81,20 +81,25 @@ def main():
         pkg['version']=VERSION
         write_json(app/'package.json',pkg)
         page = app/'page.js'
-        page.write_text(page.read_text(encoding='utf-8').replace("'idv7lol ' + m.version", "'Custom Cluster ' + m.version"),encoding='utf-8')
+        page_text = page.read_text(encoding='utf-8')
+        page_text = page_text.replace("'idv7lol ' + m.version", "'M Performance Diesel ' + m.version")
+        page_text = page_text.replace('redline: 7000', 'redline: 4500').replace('(m.redline || 7000)', '(m.redline || 4500)')
+        page.write_text(page_text, encoding='utf-8')
+        main = app/'main.js'
+        main_text = main.read_text(encoding='utf-8')
+        main_text = main_text.replace("'idv7lol ' + version + ' starting; themes: '", "'M Performance Diesel ' + version + ' starting; themes: '")
+        main_text = main_text.replace('startVehicle(ctx, { redline: 7000 })', 'startVehicle(ctx, { redline: 4500 })')
+        main.write_text(main_text, encoding='utf-8')
         with (app/'NOTICE').open('a', encoding='utf-8') as f:
-            f.write('\nModified for Rbt1411/id7: one custom theme, app name and version changed.\nUpstream commit: '+COMMIT+'\n')
+            f.write('\nModified for Rbt1411/id7: M Performance Diesel theme, app name and version changed.\nUpstream commit: '+COMMIT+'\n')
         # Keep the original internal ID, signal interfaces, renderer client and kit.
         manifest = read_json(work/'mgu-repo.json')
         component = manifest['components'][0]
         if component['id'] != APP_ID or component['path'] != 'apps/'+APP_ID:
             raise SystemExit('Unexpected upstream manifest')
         component.update(title=TITLE, description=DESCRIPTION)
-        # Preserve independently built Store components (e.g. Engine Sound). Never regenerate their files.
-        existing_path = ROOT/'mgu-repo.json'
-        existing = read_json(existing_path) if existing_path.exists() else {'schema': 1, 'components': []}
-        existing['components'] = [component] + [c for c in existing.get('components', []) if c.get('id') != APP_ID]
-        write_json(work/'mgu-repo.json',existing)
+        manifest['components']=[component]
+        write_json(work/'mgu-repo.json',manifest)
         # Structural and JavaScript checks. The BMW SDK is obtained by the MGU Store
         # from the vehicle, so we do not bundle or redistribute a proprietary SDK.
         for f in sorted(app.glob('*.js')):

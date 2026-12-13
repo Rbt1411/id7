@@ -1,11 +1,12 @@
-name: Custom Cluster – build MGU Store source
+name: M Performance Diesel – build MGU Store source
 on:
   push:
     branches: [main]
     paths:
       - 'themes/**'
-    # Changes only to build infrastructure can be rebuilt with workflow_dispatch.
-    # Adding another Store app must not recompile or modify the existing cluster.
+      - 'scripts/**'
+      - 'mgu-repo.json'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -29,7 +30,7 @@ jobs:
       - name: Archive the generated MGU Store source
         uses: actions/upload-artifact@v4
         with:
-          name: Custom-Cluster-MGU-source
+          name: M-Performance-Diesel-MGU-source
           path: |
             apps/idv7lol/
             kit/

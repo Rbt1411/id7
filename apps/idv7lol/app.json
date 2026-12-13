@@ -1,8 +1,8 @@
 {
   "id": "idv7lol",
-  "title": "Custom Cluster",
-  "description": "nLCI Kombi by Rbt1411 – custom BMW iDrive 7 instrument cluster.",
-  "version": "1.0.1",
+  "title": "M Performance Diesel",
+  "description": "M Performance Diesel cluster for BMW G31 LCI 520d B47.",
+  "version": "1.0.2",
   "startType": "autostart",
   "vendor": "custom",
   "license": "GPL-3.0-or-later",
@@ -135,11 +135,11 @@
       "key": "clusterTheme",
       "label": "Theme",
       "type": "choice",
-      "default": "nlci-kombi",
+      "default": "m-performance-diesel",
       "options": [
         [
-          "nlci-kombi",
-          "nLCI Kombi"
+          "m-performance-diesel",
+          "M Performance Diesel"
         ]
       ]
     },
